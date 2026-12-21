@@ -5285,7 +5285,9 @@ class TestScopeOrdering:
 
         class CustomItem(pytest.Item):
             def runtest(self) -> None:
-                pass
+                keys = list(get_param_argkeys(self, Scope.Module))
+                assert [k.argname for k in keys] == ["a", "b"]
+                assert all(k.dep_params == () for k in keys)
 
         session = pytester.parseconfigure()
         root = pytest.Session.from_config(session)
@@ -5297,9 +5299,7 @@ class TestScopeOrdering:
             _idlist=["1", "2"],
             marks=[],
         )
-        keys = list(get_param_argkeys(item, Scope.Module))
-        assert [k.argname for k in keys] == ["a", "b"]
-        assert all(k.dep_params == () for k in keys)
+        item.runtest()
 
     def test_multiple_packages(self, pytester: Pytester) -> None:
         """Complex test involving multiple package fixtures. Make sure teardowns
